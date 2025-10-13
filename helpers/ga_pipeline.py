@@ -43,7 +43,7 @@ def run_genetic_algorithm(
             )
 
             offspring = _produce_offspring(mating_pool, rng)
-            offspring = _mutate_population(offspring, rng)
+            offspring = _mutate_population(offspring)
             offspring = _repair_population(offspring)
 
             current_population, generation_best_solution, generation_best_fitness = _build_new_population(
