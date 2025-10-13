@@ -6,7 +6,8 @@ from helpers.reporting import ConsoleReporter
 from helpers.repair import repair_chromosome
 from selection_methods.spinning_wheel import spinning_wheel_selection
 from selection_methods.tournament import tournament_selection
-from selection_methods.rank_selection import rank_selection
+from selection_methods.rank import rank_selection
+from selection_methods.random import random_selection
 
 
 def initialize_population(rng):
@@ -22,9 +23,7 @@ if __name__ == "__main__":
 	base_population = initialize_population(rng)
 
 	strategies = [
-		("Torneo", tournament_selection, {"tournament_size": 3}),
-		("Costo", spinning_wheel_selection, {}),
-		("Rango", rank_selection, {}),
+		("Aleatorio", random_selection, {}),
 	]
 
 	for name, selection_fn, selection_kwargs in strategies:
