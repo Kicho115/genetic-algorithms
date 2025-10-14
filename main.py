@@ -59,7 +59,7 @@ if __name__ == "__main__":
 	strategies = [
 		("Arriba-Abajo", top_down_selection, {}),
 		("Torneo", tournament_selection, {"tournament_size": 3}),
-		("Ruleta", spinning_wheel_selection, {}),
+		("Costos", spinning_wheel_selection, {}),
 		("Aleatoria", random_selection, {}),
 		("Ranking", rank_selection, {}),
 	]
