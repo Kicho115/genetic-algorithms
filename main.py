@@ -19,15 +19,58 @@ def initialize_population(rng):
 	)
 
 
+def get_user_selection(strategies):
+	"""Ask user which algorithms to run."""
+	print("\n=== SELECCION DE ALGORITMOS ===")
+	print("\nAlgoritmos disponibles:")
+	for idx, (name, _, _) in enumerate(strategies, 1):
+		print(f"{idx}. {name}")
+	print(f"{len(strategies) + 1}. Ejecutar TODOS los algoritmos")
+	
+	print("\n¿Que desea ejecutar?")
+	print("- Para un algoritmo especifico, ingrese el numero (ej: 1)")
+	print("- Para varios algoritmos, ingrese los numeros separados por comas (ej: 1,3,5)")
+	print(f"- Para todos los algoritmos, ingrese {len(strategies) + 1}")
+	
+	while True:
+		try:
+			user_input = input("\nSu seleccion: ").strip()
+			
+			# Check if user wants all algorithms
+			if user_input == str(len(strategies) + 1):
+				return list(range(len(strategies)))
+			
+			# Parse comma-separated numbers
+			selected_indices = [int(x.strip()) - 1 for x in user_input.split(',')]
+			
+			# Validate indices
+			if all(0 <= idx < len(strategies) for idx in selected_indices):
+				return selected_indices
+			else:
+				print(f"Error: Ingrese numeros entre 1 y {len(strategies) + 1}")
+		except (ValueError, IndexError):
+			print(f"Error: Entrada invalida. Ingrese numeros entre 1 y {len(strategies) + 1}")
+
+
 if __name__ == "__main__":
 	rng = np.random.default_rng()
 	base_population = initialize_population(rng)
 
 	strategies = [
 		("Arriba-Abajo", top_down_selection, {}),
+		("Torneo", tournament_selection, {"tournament_size": 3}),
+		("Ruleta", spinning_wheel_selection, {}),
+		("Aleatoria", random_selection, {}),
+		("Ranking", rank_selection, {}),
 	]
 
-	for name, selection_fn, selection_kwargs in strategies:
+	# Get user selection
+	selected_indices = get_user_selection(strategies)
+	selected_strategies = [strategies[idx] for idx in selected_indices]
+	
+	print(f"\n=== Ejecutando {len(selected_strategies)} algoritmo(s) ===\n")
+
+	for name, selection_fn, selection_kwargs in selected_strategies:
 		reporter = ConsoleReporter(strategy_name=name, log_interval=10)
 		run_genetic_algorithm(
 			population=base_population,
