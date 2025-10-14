@@ -28,10 +28,10 @@ def run_genetic_algorithm(
     best_solution_overall = None
 
     for execution_index in range(NUM_EXECUTIONS):
-        reporter.on_execution_start(execution_index, NUM_EXECUTIONS, strategy_name)
         current_population = population.copy()
         best_fitness_execution = -np.inf
         best_solution_execution = None
+        best_generation_execution = 0
 
         for generation_index in range(NUM_GENERATIONS):
             mating_pool = selection_fn(
@@ -56,26 +56,13 @@ def run_genetic_algorithm(
             if generation_best_fitness > best_fitness_execution:
                 best_fitness_execution = generation_best_fitness
                 best_solution_execution = generation_best_solution.copy()
+                best_generation_execution = generation_index
 
             if best_fitness_execution > best_fitness_overall:
                 best_fitness_overall = best_fitness_execution
                 best_solution_overall = best_solution_execution.copy()
 
-            reporter.on_generation_end(
-                execution_index,
-                generation_index,
-                NUM_GENERATIONS,
-                best_fitness_execution,
-                strategy_name,
-            )
-
         best_offsprings_overall.append(best_solution_execution)
-        reporter.on_execution_end(
-            execution_index,
-            best_solution_execution,
-            best_fitness_execution,
-            strategy_name,
-        )
 
     reporter.on_finish(best_solution_overall, best_fitness_overall, strategy_name)
     return best_solution_overall, best_fitness_overall, best_offsprings_overall
@@ -85,6 +72,17 @@ def _produce_offspring(mating_pool, rng):
     if len(mating_pool) == 0:
         return np.array([])
 
+    # Check if mating_pool contains pre-formed pairs (3D array: [n_pairs, 2, chromosome_length])
+    if mating_pool.ndim == 3 or (len(mating_pool) > 0 and isinstance(mating_pool[0], (list, np.ndarray)) and len(mating_pool[0]) == 2):
+        offspring_list = []
+        for pair in mating_pool:
+            parent1, parent2 = pair[0], pair[1]
+            child1, child2 = one_point_crossover(parent1, parent2)
+            offspring_list.append(child1)
+            offspring_list.append(child2)
+        return np.array(offspring_list)
+    
+    # Original approach for other selection strategies (flat array of individuals)
     shuffled_pool = mating_pool.copy()
     rng.shuffle(shuffled_pool)
 

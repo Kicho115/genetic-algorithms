@@ -8,6 +8,7 @@ from selection_methods.spinning_wheel import spinning_wheel_selection
 from selection_methods.tournament import tournament_selection
 from selection_methods.rank import rank_selection
 from selection_methods.random import random_selection
+from selection_methods.top_down import top_down_selection
 
 
 def initialize_population(rng):
@@ -23,7 +24,7 @@ if __name__ == "__main__":
 	base_population = initialize_population(rng)
 
 	strategies = [
-		("Aleatorio", random_selection, {}),
+		("Arriba-Abajo", top_down_selection, {}),
 	]
 
 	for name, selection_fn, selection_kwargs in strategies:
