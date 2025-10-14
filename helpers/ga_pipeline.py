@@ -28,6 +28,7 @@ def run_genetic_algorithm(
     best_solution_overall = None
 
     for execution_index in range(NUM_EXECUTIONS):
+        reporter.on_execution_start(execution_index, NUM_EXECUTIONS, strategy_name)
         current_population = population.copy()
         best_fitness_execution = -np.inf
         best_solution_execution = None
@@ -63,6 +64,13 @@ def run_genetic_algorithm(
                 best_solution_overall = best_solution_execution.copy()
 
         best_offsprings_overall.append(best_solution_execution)
+        reporter.on_execution_end(
+            execution_index,
+            best_solution_execution,
+            best_fitness_execution,
+            best_generation_execution,
+            strategy_name,
+        )
 
     reporter.on_finish(best_solution_overall, best_fitness_overall, strategy_name)
     return best_solution_overall, best_fitness_overall, best_offsprings_overall
